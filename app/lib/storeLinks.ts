@@ -1,18 +1,16 @@
 import { isBotUserAgent } from '@/app/lib/botUserAgent'
-import { APP_STORE_URL } from '@/app/components/ui/DownloadButtons'
+import {
+  APP_STORE_URL,
+  PLAY_STORE_URL,
+} from '@/app/components/ui/DownloadButtons'
 
 /**
  * Smart store links: https://www.getlimba.com/go/<slug>.
  *
- * One lowercase link for bios and posts:
- * - Android goes through our AppsFlyer OneLink, which forwards to Google Play
- *   with `pid`/`c` in the install referrer. The app reads AppsFlyer's media
- *   source on first launch and registers it as Mixpanel's `traffic_source`
- *   (limba_mobile src/analytics/appsflyerAttribution.ts).
- * - iPhone goes straight to the App Store campaign link so App Store Connect
- *   counts `ct`. OneLink ignores `af_ios_url` and would drop pt/ct, and
- *   AppsFlyer can rarely match an iOS web click to an install anyway.
- * - Desktops and link-preview bots land on the homepage.
+ * One lowercase link for bios and posts. iPhones go to the App Store with an
+ * App Store Connect campaign token, Androids go to Google Play with UTM tags in
+ * `referrer` (Play Console → Store performance → Traffic sources → Tracked
+ * channels (UTM)), and everyone else lands on the homepage.
  *
  * Why it exists: the Play package ID is `com.trillLabs.limba` and Play IDs are
  * case-sensitive. Facebook and phone address bars lowercase pasted links, and
@@ -28,43 +26,26 @@ const APP_STORE_ID = '6756675956'
  */
 export const APPLE_PROVIDER_TOKEN = '128361168'
 
-/** AppsFlyer OneLink template (AppsFlyer → Engage → OneLink Management). */
-export const ONELINK_URL = 'https://limba.onelink.me/B1YQ'
-
 export interface Campaign {
-  /**
-   * AppsFlyer media source (`pid`). Becomes Mixpanel's `traffic_source`, so
-   * keep it lowercase snake_case, e.g. tracy_facebook.
-   */
-  mediaSource: string
-  /** utm_source on the homepage, e.g. facebook. */
+  /** utm_source on Play, e.g. facebook. */
   source: string
-  /** AppsFlyer `af_channel` and utm_medium, e.g. social. */
+  /** utm_medium on Play, e.g. social. */
   medium: string
-  /** AppsFlyer `c`, utm_campaign and App Store `ct` (max 40 characters). */
+  /** utm_campaign on Play and `ct` on the App Store (max 40 characters). */
   campaign: string
 }
 
-function persona(name: string, source: string, medium = 'social'): Campaign {
-  return {
-    mediaSource: `${name}_${source}`,
-    source,
-    medium,
-    campaign: `${name}_bio`,
-  }
-}
-
 /**
- * Named links. Add a row to give a link a proper source; any other slug still
- * works and is tracked as media source getlimba_go, campaign = slug.
+ * Named links. Add a row to give a link a proper source/medium; any other slug
+ * still works and is tracked as campaign = slug, source = go.
  */
 export const CAMPAIGNS: Record<string, Campaign> = {
-  tracy: persona('tracy', 'facebook'),
-  'tracy-ig': persona('tracy', 'instagram'),
-  'tracy-tiktok': persona('tracy', 'tiktok'),
-  amanda: persona('amanda', 'facebook'),
-  'amanda-ig': persona('amanda', 'instagram'),
-  'amanda-tiktok': persona('amanda', 'tiktok'),
+  tracy: { source: 'facebook', medium: 'social', campaign: 'tracy_bio' },
+  'tracy-ig': { source: 'instagram', medium: 'social', campaign: 'tracy_bio' },
+  'tracy-tiktok': { source: 'tiktok', medium: 'social', campaign: 'tracy_bio' },
+  amanda: { source: 'facebook', medium: 'social', campaign: 'amanda_bio' },
+  'amanda-ig': { source: 'instagram', medium: 'social', campaign: 'amanda_bio' },
+  'amanda-tiktok': { source: 'tiktok', medium: 'social', campaign: 'amanda_bio' },
 }
 
 const SLUG_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/
@@ -76,12 +57,7 @@ export function campaignFor(rawSlug: string): Campaign | null {
   if (Object.prototype.hasOwnProperty.call(CAMPAIGNS, slug)) {
     return CAMPAIGNS[slug]
   }
-  return {
-    mediaSource: 'getlimba_go',
-    source: 'go',
-    medium: 'link',
-    campaign: slug.replace(/-/g, '_'),
-  }
+  return { source: 'go', medium: 'link', campaign: slug.replace(/-/g, '_') }
 }
 
 export type Platform = 'ios' | 'android' | 'other'
@@ -94,6 +70,15 @@ export function platformFor(userAgent: string | null | undefined): Platform {
   if (/Android/i.test(ua)) return 'android'
   if (/iPhone|iPad|iPod/i.test(ua)) return 'ios'
   return 'other'
+}
+
+export function playStoreUrl(c: Campaign): string {
+  const referrer = new URLSearchParams({
+    utm_source: c.source,
+    utm_medium: c.medium,
+    utm_campaign: c.campaign,
+  }).toString()
+  return `${PLAY_STORE_URL}&referrer=${encodeURIComponent(referrer)}`
 }
 
 /**
@@ -111,19 +96,6 @@ export function appStoreUrl(
     mt: '8',
   })
   return `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?${params}`
-}
-
-/**
- * OneLink click URL. AppsFlyer records the click and redirects Android to
- * Google Play with `pid`/`c` in the install referrer.
- */
-export function oneLinkUrl(c: Campaign): string {
-  const params = new URLSearchParams({
-    pid: c.mediaSource,
-    c: c.campaign,
-    af_channel: c.medium,
-  })
-  return `${ONELINK_URL}?${params}`
 }
 
 /** Homepage with UTM tags, for desktops and link-preview bots. */
@@ -148,7 +120,7 @@ export function storeRedirectFor(
     case 'ios':
       return appStoreUrl(campaign, appleProviderToken)
     case 'android':
-      return oneLinkUrl(campaign)
+      return playStoreUrl(campaign)
     default:
       return webUrl(campaign, origin)
   }

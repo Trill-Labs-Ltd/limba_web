@@ -1,7 +1,7 @@
 import {
   campaignFor,
-  oneLinkUrl,
   platformFor,
+  playStoreUrl,
   storeRedirectFor,
 } from '@/app/lib/storeLinks'
 
@@ -16,24 +16,31 @@ const FB_CRAWLER =
 const ORIGIN = 'https://www.getlimba.com'
 
 describe('storeRedirectFor', () => {
-  it('sends Android through OneLink with the persona as media source', () => {
+  it('sends Android to Play with the case-sensitive ID and UTM referrer', () => {
     const url = new URL(storeRedirectFor('tracy', ANDROID_FB, ORIGIN))
-    expect(url.origin + url.pathname).toBe('https://limba.onelink.me/B1YQ')
-    expect(url.searchParams.get('pid')).toBe('tracy_facebook')
-    expect(url.searchParams.get('c')).toBe('tracy_bio')
-    expect(url.searchParams.get('af_channel')).toBe('social')
-    expect(url.searchParams.has('af_ios_url')).toBe(false)
+    expect(url.host).toBe('play.google.com')
+    expect(url.searchParams.get('id')).toBe('com.trillLabs.limba')
+    expect(url.searchParams.get('referrer')).toBe(
+      'utm_source=facebook&utm_medium=social&utm_campaign=tracy_bio'
+    )
   })
 
-  it('treats a slug in capitals the same', () => {
+  it('keeps the capital L even when the slug arrives in capitals', () => {
     const url = new URL(storeRedirectFor('TRACY', ANDROID_FB, ORIGIN))
-    expect(url.searchParams.get('pid')).toBe('tracy_facebook')
+    expect(url.searchParams.get('id')).toBe('com.trillLabs.limba')
+    expect(url.searchParams.get('referrer')).toContain('tracy_bio')
   })
 
-  it('sends iPhone straight to the App Store campaign link', () => {
-    const url = new URL(storeRedirectFor('tracy', IPHONE_FB, ORIGIN))
+  it('sends iPhone to an App Store campaign link when the token is set', () => {
+    const url = new URL(storeRedirectFor('tracy', IPHONE_FB, ORIGIN, '123456'))
     expect(url.host).toBe('apps.apple.com')
     expect(url.pathname).toBe('/app/apple-store/id6756675956')
+    expect(url.searchParams.get('pt')).toBe('123456')
+    expect(url.searchParams.get('ct')).toBe('tracy_bio')
+  })
+
+  it('uses the Limba provider token by default', () => {
+    const url = new URL(storeRedirectFor('tracy', IPHONE_FB, ORIGIN))
     expect(url.searchParams.get('pt')).toBe('128361168')
     expect(url.searchParams.get('ct')).toBe('tracy_bio')
     expect(url.searchParams.get('mt')).toBe('8')
@@ -63,18 +70,8 @@ describe('storeRedirectFor', () => {
 })
 
 describe('campaignFor', () => {
-  it('gives each persona link its own media source', () => {
-    expect(campaignFor('amanda-tiktok')).toEqual({
-      mediaSource: 'amanda_tiktok',
-      source: 'tiktok',
-      medium: 'social',
-      campaign: 'amanda_bio',
-    })
-  })
-
   it('tracks unknown slugs as their own campaign', () => {
     expect(campaignFor('fb-28')).toEqual({
-      mediaSource: 'getlimba_go',
       source: 'go',
       medium: 'link',
       campaign: 'fb_28',
@@ -82,7 +79,11 @@ describe('campaignFor', () => {
   })
 
   it('does not resolve prototype members as named campaigns', () => {
-    expect(campaignFor('constructor')?.mediaSource).toBe('getlimba_go')
+    expect(campaignFor('constructor')).toEqual({
+      source: 'go',
+      medium: 'link',
+      campaign: 'constructor',
+    })
   })
 })
 
@@ -94,10 +95,12 @@ describe('platformFor', () => {
   })
 })
 
-describe('oneLinkUrl', () => {
-  it('carries media source, campaign and channel', () => {
+describe('playStoreUrl', () => {
+  it('encodes the referrer so Play keeps all three tags', () => {
     expect(
-      oneLinkUrl({ mediaSource: 'x', source: 's', medium: 'm', campaign: 'c' })
-    ).toBe('https://limba.onelink.me/B1YQ?pid=x&c=c&af_channel=m')
+      playStoreUrl({ source: 'facebook', medium: 'social', campaign: 'x' })
+    ).toBe(
+      'https://play.google.com/store/apps/details?id=com.trillLabs.limba&referrer=utm_source%3Dfacebook%26utm_medium%3Dsocial%26utm_campaign%3Dx'
+    )
   })
 })
