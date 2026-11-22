@@ -20,6 +20,12 @@ import {
 
 const APP_STORE_ID = '6756675956'
 
+/**
+ * App Store Connect provider token (`pt`). Not a secret: it is in every
+ * campaign link we hand out. APPLE_PROVIDER_TOKEN overrides it if it changes.
+ */
+export const APPLE_PROVIDER_TOKEN = '128361168'
+
 export interface Campaign {
   /** utm_source on Play, e.g. facebook. */
   source: string
@@ -76,11 +82,13 @@ export function playStoreUrl(c: Campaign): string {
 }
 
 /**
- * App Store campaign link. Without the provider token (App Store Connect →
- * Apps → Limba → App Analytics → Campaigns, the `pt` value) it falls back to
- * the plain listing: the link still works, the campaign just isn't counted.
+ * App Store campaign link (App Store Connect → Analytics → Acquisition →
+ * Campaigns counts it by `ct`). An empty token falls back to the plain listing.
  */
-export function appStoreUrl(c: Campaign, providerToken?: string): string {
+export function appStoreUrl(
+  c: Campaign,
+  providerToken: string = APPLE_PROVIDER_TOKEN
+): string {
   if (!providerToken) return APP_STORE_URL
   const params = new URLSearchParams({
     pt: providerToken,
@@ -104,7 +112,7 @@ export function storeRedirectFor(
   rawSlug: string,
   userAgent: string | null | undefined,
   origin: string,
-  appleProviderToken?: string
+  appleProviderToken: string = APPLE_PROVIDER_TOKEN
 ): string {
   const campaign = campaignFor(rawSlug)
   if (!campaign) return new URL('/', origin).toString()

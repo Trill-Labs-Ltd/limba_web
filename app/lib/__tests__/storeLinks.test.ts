@@ -39,8 +39,15 @@ describe('storeRedirectFor', () => {
     expect(url.searchParams.get('ct')).toBe('tracy_bio')
   })
 
-  it('falls back to the plain App Store listing without a token', () => {
-    expect(storeRedirectFor('tracy', IPHONE_FB, ORIGIN)).toBe(
+  it('uses the Limba provider token by default', () => {
+    const url = new URL(storeRedirectFor('tracy', IPHONE_FB, ORIGIN))
+    expect(url.searchParams.get('pt')).toBe('128361168')
+    expect(url.searchParams.get('ct')).toBe('tracy_bio')
+    expect(url.searchParams.get('mt')).toBe('8')
+  })
+
+  it('falls back to the plain App Store listing with an empty token', () => {
+    expect(storeRedirectFor('tracy', IPHONE_FB, ORIGIN, '')).toBe(
       'https://apps.apple.com/us/app/limba-stretch-flexibility/id6756675956'
     )
   })
