@@ -1,4 +1,5 @@
 import {
+  CAMPAIGNS,
   campaignFor,
   oneLinkUrl,
   platformFor,
@@ -20,7 +21,7 @@ describe('storeRedirectFor', () => {
     const url = new URL(storeRedirectFor('tracy', ANDROID_FB, ORIGIN))
     expect(url.origin + url.pathname).toBe('https://limba.onelink.me/B1YQ')
     expect(url.searchParams.get('pid')).toBe('tracy_facebook')
-    expect(url.searchParams.get('c')).toBe('tracy_bio')
+    expect(url.searchParams.get('c')).toBe('tracy_facebook_bio_link')
     expect(url.searchParams.get('af_channel')).toBe('social')
     expect(url.searchParams.has('af_ios_url')).toBe(false)
   })
@@ -35,7 +36,7 @@ describe('storeRedirectFor', () => {
     expect(url.host).toBe('apps.apple.com')
     expect(url.pathname).toBe('/app/apple-store/id6756675956')
     expect(url.searchParams.get('pt')).toBe('128361168')
-    expect(url.searchParams.get('ct')).toBe('tracy_bio')
+    expect(url.searchParams.get('ct')).toBe('tracy_facebook_bio_link')
     expect(url.searchParams.get('mt')).toBe('8')
   })
 
@@ -68,8 +69,14 @@ describe('campaignFor', () => {
       mediaSource: 'amanda_tiktok',
       source: 'tiktok',
       medium: 'social',
-      campaign: 'amanda_bio',
+      campaign: 'amanda_tiktok_bio_link',
     })
+  })
+
+  it('gives every named link its own campaign that fits App Store ct', () => {
+    const names = Object.values(CAMPAIGNS).map((c) => c.campaign)
+    expect(new Set(names).size).toBe(names.length)
+    for (const name of names) expect(name.length).toBeLessThanOrEqual(40)
   })
 
   it('tracks unknown slugs as their own campaign', () => {

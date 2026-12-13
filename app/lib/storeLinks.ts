@@ -41,7 +41,13 @@ export interface Campaign {
   source: string
   /** AppsFlyer `af_channel` and utm_medium, e.g. social. */
   medium: string
-  /** AppsFlyer `c`, utm_campaign and App Store `ct` (max 40 characters). */
+  /**
+   * AppsFlyer `c` (Mixpanel's `af_campaign`), utm_campaign and App Store `ct`
+   * (max 40 characters). Says who, where and which spot, e.g.
+   * tracy_instagram_bio_link. It must name the platform: `ct` is all App Store
+   * Connect shows for iPhone, so a shared name would merge Facebook and
+   * Instagram.
+   */
   campaign: string
 }
 
@@ -50,7 +56,7 @@ function persona(name: string, source: string, medium = 'social'): Campaign {
     mediaSource: `${name}_${source}`,
     source,
     medium,
-    campaign: `${name}_bio`,
+    campaign: `${name}_${source}_bio_link`,
   }
 }
 
