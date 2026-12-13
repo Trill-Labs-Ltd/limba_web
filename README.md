@@ -58,6 +58,33 @@ npm run build
 npm start
 ```
 
+## Tracked store links (`/go/<slug>`)
+
+One link per bio. It sends iPhone to the App Store, Android to Google Play and
+everything else to the homepage, with the campaign attached. Use these in bios,
+never raw store links. Defined in `app/lib/storeLinks.ts`.
+
+| Where | Link | Source | Campaign |
+| --- | --- | --- | --- |
+| Tracy, Facebook | `getlimba.com/go/tracy` | `tracy_facebook` | `tracy_facebook_bio_link` |
+| Tracy, Instagram | `getlimba.com/go/tracy-ig` | `tracy_instagram` | `tracy_instagram_bio_link` |
+| Amanda, Facebook | `getlimba.com/go/amanda` | `amanda_facebook` | `amanda_facebook_bio_link` |
+| Amanda, Instagram | `getlimba.com/go/amanda-ig` | `amanda_instagram` | `amanda_instagram_bio_link` |
+
+`tracy-tiktok` and `amanda-tiktok` follow the same pattern. Any other slug works
+too: its source is `getlimba_go` and its campaign is the slug.
+
+Where the results show up:
+
+- **Android:** on the user in Mixpanel, as `acquisition_source` (source) and
+  `acquisition_campaign` (campaign), through AppsFlyer.
+- **iPhone:** totals only, in App Store Connect → Analytics → Campaigns. Apple
+  does not tell the app which link a user came from, so these users are
+  `organic` in Mixpanel.
+
+Before 13 Dec 2026 the campaigns were `tracy_bio` and `amanda_bio`, shared by
+Facebook and Instagram. Older App Store Connect data still uses those names.
+
 ## Project Structure
 
 ```
