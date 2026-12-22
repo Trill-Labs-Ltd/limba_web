@@ -11,6 +11,7 @@ import {
   BackpackIcon,
   ChatIcon,
 } from '@/app/components/icons'
+import { PhoneMockup } from '@/app/components/ui'
 
 type HowItWorksFeature = {
   title: string
@@ -166,17 +167,12 @@ export function HowItWorksPreviewSection() {
 
           <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-16 items-center">
             <div className="flex flex-col items-center">
-              <div className="relative rounded-[3rem] bg-teal-950 p-2 shadow-2xl">
-                <div className="overflow-hidden rounded-[2.4rem] bg-white">
-                  <Image
-                    src={activeFeature.imageSrc}
-                    alt={activeFeature.imageAlt}
-                    width={600}
-                    height={1200}
-                    className="w-[220px] sm:w-[260px] lg:w-[300px] h-auto"
-                  />
-                </div>
-              </div>
+              <PhoneMockup
+                src={activeFeature.imageSrc}
+                alt={activeFeature.imageAlt}
+                sizes="(min-width: 1024px) 320px, (min-width: 640px) 280px, 240px"
+                className="w-[236px] sm:w-[278px] lg:w-[320px]"
+              />
 
               <div className="mt-5 flex items-center justify-center gap-3">
                 <button

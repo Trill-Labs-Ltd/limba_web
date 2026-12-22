@@ -27,10 +27,11 @@ export interface LogoProps {
 }
 
 export interface PhoneMockupProps {
-  variant?: 'hero' | 'beta'
+  src: string
+  alt: string
   className?: string
-  imageSrc?: string
-  imageAlt?: string
+  sizes?: string
+  priority?: boolean
 }
 
 export interface IconProps {

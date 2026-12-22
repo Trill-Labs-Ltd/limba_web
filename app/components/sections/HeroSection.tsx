@@ -1,37 +1,7 @@
 'use client'
 
-import Image from 'next/image'
-import { Badge, DownloadButtons } from '@/app/components/ui'
+import { Badge, DownloadButtons, PhoneMockup } from '@/app/components/ui'
 import { heroContent } from '@/app/lib/data'
-
-function PhoneMockup({
-  src,
-  alt,
-  widthClassName,
-  priority = false,
-}: {
-  src: string
-  alt: string
-  widthClassName: string
-  priority?: boolean
-}) {
-  return (
-    <div
-      className={`relative ${widthClassName} bg-black rounded-[2.2rem] p-1.5 sm:p-2`}
-    >
-      <div className="overflow-hidden rounded-[1.8rem] bg-white">
-        <Image
-          src={src}
-          alt={alt}
-          width={600}
-          height={1200}
-          className="w-full h-auto"
-          priority={priority}
-        />
-      </div>
-    </div>
-  )
-}
 
 export function HeroSection() {
   return (
@@ -84,30 +54,32 @@ export function HeroSection() {
                   Widths are fractions of the column so the row cannot cover the copy. */}
               <div className="relative flex items-end justify-center py-6 px-1 sm:px-2 md:px-4">
                 {/* Left — Child's Pose stretch detail (matches carousel) */}
-                <div className="relative z-0 w-[31%] -mr-[3%] mt-6 sm:mt-8 md:mt-12 min-w-0 animate-float drop-shadow-2xl transition-transform duration-300 hover:scale-105 hover:-translate-y-2">
+                <div className="relative z-0 w-[31%] -mr-[3%] mt-6 sm:mt-8 md:mt-12 min-w-0 animate-float transition-transform duration-300 hover:scale-105 hover:-translate-y-2">
                   <PhoneMockup
                     src="/images/preview-routine.png"
                     alt="Limba stretch detail screen showing Child's Pose instructions"
-                    widthClassName="w-full"
+                    sizes="(min-width: 1024px) 220px, 31vw"
+                    priority
                   />
                 </div>
 
                 {/* Middle / primary — Ask Limba */}
-                <div className="relative z-20 w-[40%] min-w-0 animate-float drop-shadow-2xl transition-transform duration-300 hover:scale-105 hover:-translate-y-2">
+                <div className="relative z-20 w-[40%] min-w-0 animate-float transition-transform duration-300 hover:scale-105 hover:-translate-y-2">
                   <PhoneMockup
                     src="/images/ask-limba.png"
                     alt="Ask Limba conversational screen"
-                    widthClassName="w-full"
+                    sizes="(min-width: 1024px) 280px, 40vw"
                     priority
                   />
                 </div>
 
                 {/* Right — Home dashboard */}
-                <div className="relative z-10 w-[31%] -ml-[3%] mt-6 sm:mt-8 md:mt-12 min-w-0 animate-float drop-shadow-2xl transition-transform duration-300 hover:scale-105 hover:-translate-y-2">
+                <div className="relative z-10 w-[31%] -ml-[3%] mt-6 sm:mt-8 md:mt-12 min-w-0 animate-float transition-transform duration-300 hover:scale-105 hover:-translate-y-2">
                   <PhoneMockup
                     src="/images/dashboard.png"
                     alt="Limba home screen with today's routine and the Find your fix Journeys section"
-                    widthClassName="w-full"
+                    sizes="(min-width: 1024px) 220px, 31vw"
+                    priority
                   />
                 </div>
               </div>
