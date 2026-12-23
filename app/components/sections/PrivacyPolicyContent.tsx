@@ -34,7 +34,7 @@ export function PrivacyPolicyContent() {
         <div className="space-y-2">
           <p className="text-gray-600 leading-relaxed font-semibold">Contact us:</p>
           <p className="text-gray-600 leading-relaxed">
-            Email: <a href="mailto:support@getlimba.co.uk" className="text-teal-600 hover:text-teal-700 underline">support@getlimba.co.uk</a>
+            Email: <a href="mailto:support@getlimba.com" className="text-teal-600 hover:text-teal-700 underline">support@getlimba.com</a>
           </p>
         </div>
       </section>

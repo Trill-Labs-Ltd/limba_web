@@ -29,7 +29,7 @@ A Trill Labs, Limited é a controladora responsável pelo uso dos seus dados pes
 
 **Fale conosco:**
 
-E-mail: [support@getlimba.co.uk](mailto:support@getlimba.co.uk)
+E-mail: [support@getlimba.com](mailto:support@getlimba.com)
 
 ## 2. Quais dados coletamos
 
