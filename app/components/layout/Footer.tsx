@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { LanguageLink } from './LanguageLink'
 import { Logo } from './Logo'
 import { DownloadButtons } from '@/app/components/ui'
 import { landingCopy, type Locale } from '@/app/lib/landing'
@@ -45,14 +46,10 @@ export function Footer({ locale = 'en' }: { locale?: Locale }) {
               ))}
             </nav>
 
-            <Link
-              href={footer.otherLanguage.href}
-              lang={footer.otherLanguage.lang}
-              hrefLang={footer.otherLanguage.lang}
+            <LanguageLink
+              {...footer.otherLanguage}
               className="text-teal-200 hover:text-white text-sm font-medium transition-colors"
-            >
-              {footer.otherLanguage.label}
-            </Link>
+            />
 
             {/* Copyright */}
             <p className="text-teal-300/60 text-xs sm:text-sm tracking-wide">

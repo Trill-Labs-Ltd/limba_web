@@ -57,8 +57,8 @@ export const en: LandingCopy = {
           "You'll see how you compare to others similar to you, get a relief forecast, and understand exactly what Limba will focus on.",
         ],
         screen: {
-          src: '/images/wellness-analysis-screen.png',
-          alt: 'Limba wellness profile screen',
+          src: '/images/carousel/wellness-profile.png',
+          alt: 'Limba wellness profile with a body map showing the lower back as the top priority',
         },
       },
       {
@@ -69,7 +69,7 @@ export const en: LandingCopy = {
           'Each short routine adapts as you do. Limba learns what works for you, refining your plan over time. Short, beginner-friendly, and designed to be done anywhere.',
         ],
         screen: {
-          src: '/images/todays-routine.png',
+          src: '/images/carousel/todays-routine.png',
           alt: 'Limba personalised daily routine screen',
         },
       },
@@ -81,8 +81,8 @@ export const en: LandingCopy = {
           'Do one short routine a day, watch your progress fill in along a winding path, and earn a milestone badge when you finish. Journeys run alongside your daily routine, and both keep your streak alive.',
         ],
         screen: {
-          src: '/images/journey-overview.png',
-          alt: 'Limba Journeys screen with an active Brand New Back journey, Create A Journey, and recommended journeys',
+          src: '/images/carousel/journey.png',
+          alt: 'Map of the Brand New Back Journey in Limba, 47% complete',
         },
       },
       {
@@ -93,8 +93,8 @@ export const en: LandingCopy = {
           "It's like having a personal mobility coach in your pocket, available 24/7 to guide you through your aches and pains.",
         ],
         screen: {
-          src: '/images/ask-limba.png',
-          alt: 'Limba chat screen',
+          src: '/images/carousel/ask-limba.png',
+          alt: 'Ask Limba chat about a stiff lower back',
         },
       },
       {
@@ -138,6 +138,6 @@ export const en: LandingCopy = {
     ...betaContent,
     ...footerContent,
     legalNavLabel: 'Legal navigation',
-    otherLanguage: { label: 'Português (Brasil)', href: '/pt-br', lang: 'pt-BR' },
+    otherLanguage: { label: 'Português (Brasil)', to: 'pt-BR' },
   },
 }

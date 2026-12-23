@@ -7,6 +7,14 @@ export const metadata: Metadata = {
   title: 'Health & Safety Guidance | Limba',
   description:
     'Health and Safety Guidance for Limba - Important information about safe use of the app, contraindications, and when to seek medical assistance.',
+  alternates: {
+    canonical: 'https://getlimba.com/health-safety',
+    languages: {
+      en: 'https://getlimba.com/health-safety',
+      'pt-BR': 'https://getlimba.com/pt-br/health-safety',
+      'x-default': 'https://getlimba.com/health-safety',
+    },
+  },
 }
 
 export default function HealthSafetyPage() {

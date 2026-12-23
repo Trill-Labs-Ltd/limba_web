@@ -1,10 +1,25 @@
 import Image from 'next/image'
+import type { Badge } from '@/app/lib/landing/types'
 
 export const PLAY_STORE_URL =
   'https://play.google.com/store/apps/details?id=com.trillLabs.limba'
 
 export const APP_STORE_URL =
   'https://apps.apple.com/us/app/limba-stretch-flexibility/id6756675956'
+
+const APP_STORE_BADGE: Badge = {
+  src: '/images/app-store-badge.svg',
+  alt: 'Download on the App Store',
+  width: 120,
+  height: 40,
+}
+
+const PLAY_STORE_BADGE: Badge = {
+  src: '/images/google-play-badge.svg',
+  alt: 'Get it on Google Play',
+  width: 135,
+  height: 40,
+}
 
 interface DownloadButtonsProps {
   className?: string
@@ -16,6 +31,9 @@ interface DownloadButtonsProps {
   playStoreHref?: string
   appStoreLabel?: string
   playStoreLabel?: string
+  /** Badge pictures in another language. */
+  appStoreBadge?: Badge
+  playStoreBadge?: Badge
 }
 
 export function DownloadButtons({
@@ -26,6 +44,8 @@ export function DownloadButtons({
   playStoreHref = PLAY_STORE_URL,
   appStoreLabel = 'Download Limba on the App Store',
   playStoreLabel = 'Download Limba on Google Play',
+  appStoreBadge = APP_STORE_BADGE,
+  playStoreBadge = PLAY_STORE_BADGE,
 }: DownloadButtonsProps) {
   const justifyClass =
     justify === 'center'
@@ -49,11 +69,9 @@ export function DownloadButtons({
         className="inline-flex transition-all duration-200 hover:scale-[1.02] active:scale-95"
       >
         <Image
-          src="/images/app-store-badge.svg"
-          alt="Download on the App Store"
-          width={120}
-          height={40}
-          className="h-auto w-auto"
+          {...appStoreBadge}
+          alt={appStoreBadge.alt}
+          className="h-auto w-auto object-contain"
           style={{ height: badgeHeight }}
         />
       </a>
@@ -66,11 +84,9 @@ export function DownloadButtons({
         className="inline-flex transition-all duration-200 hover:scale-[1.02] active:scale-95"
       >
         <Image
-          src="/images/google-play-badge.svg"
-          alt="Get it on Google Play"
-          width={135}
-          height={40}
-          className="h-auto w-auto"
+          {...playStoreBadge}
+          alt={playStoreBadge.alt}
+          className="h-auto w-auto object-contain"
           style={{ height: badgeHeight }}
         />
       </a>

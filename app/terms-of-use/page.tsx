@@ -7,6 +7,14 @@ export const metadata: Metadata = {
   title: 'Terms of Use | Limba',
   description:
     'Terms of Use for Limba - Learn about eligibility, acceptable use, subscriptions, and your rights and responsibilities when using the app.',
+  alternates: {
+    canonical: 'https://getlimba.com/terms-of-use',
+    languages: {
+      en: 'https://getlimba.com/terms-of-use',
+      'pt-BR': 'https://getlimba.com/pt-br/terms-of-use',
+      'x-default': 'https://getlimba.com/terms-of-use',
+    },
+  },
 }
 
 export default function TermsOfUsePage() {

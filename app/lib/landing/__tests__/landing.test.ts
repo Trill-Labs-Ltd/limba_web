@@ -9,6 +9,7 @@ describe.each(locales)('landing copy: %s', (locale) => {
   const copy = landingCopy[locale]
   const screens = [
     ...copy.hero.phones,
+    ...[copy.store.appStoreBadge, copy.store.playStoreBadge].flatMap((b) => (b ? [b] : [])),
     ...copy.howItWorks.features.flatMap((f) => (f.screen ? [f.screen] : [])),
   ]
 
@@ -16,7 +17,7 @@ describe.each(locales)('landing copy: %s', (locale) => {
     const shape = (l: Locale) => ({
       value: landingCopy[l].valueProp.features.map((f) => [f.id, f.icon]),
       how: landingCopy[l].howItWorks.features.map((f) => [f.id, f.paragraphs.length, !!f.screen]),
-      legal: landingCopy[l].footer.legalLinks.map((link) => link.href),
+      legal: landingCopy[l].footer.legalLinks.map((link) => link.href.replace('/pt-br', '')),
     })
     expect(shape(locale)).toEqual(shape('en'))
   })
@@ -32,7 +33,7 @@ describe.each(locales)('landing copy: %s', (locale) => {
   })
 
   it('links to the other language', () => {
-    expect(copy.footer.otherLanguage.href).not.toBe(copy.homeHref)
+    expect(copy.footer.otherLanguage.to).toBe(locale === 'en' ? 'pt-BR' : 'en')
   })
 })
 

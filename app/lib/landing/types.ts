@@ -23,11 +23,22 @@ export interface HowItWorksCopy {
   screen?: Screen
 }
 
+/** A store badge and its real size, which sets its proportions. */
+export interface Badge {
+  src: string
+  alt: string
+  width: number
+  height: number
+}
+
 export interface StoreCopy {
   appStoreHref: string
   playStoreHref: string
   appStoreLabel: string
   playStoreLabel: string
+  /** Badge pictures in this language; English when left out. */
+  appStoreBadge?: Badge
+  playStoreBadge?: Badge
 }
 
 /**
@@ -76,6 +87,6 @@ export interface LandingCopy {
     legalNavLabel: string
     legalLinks: { label: string; href: string }[]
     /** Link to the same page in the other language. */
-    otherLanguage: { label: string; href: string; lang: string }
+    otherLanguage: { label: string; to: 'en' | 'pt-BR' }
   }
 }

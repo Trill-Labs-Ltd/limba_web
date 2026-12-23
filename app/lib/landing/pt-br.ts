@@ -15,6 +15,18 @@ export const ptBr: LandingCopy = {
       'https://play.google.com/store/apps/details?id=com.trillLabs.limba&hl=pt_BR',
     appStoreLabel: 'Baixar o Limba na App Store',
     playStoreLabel: 'Baixar o Limba no Google Play',
+    appStoreBadge: {
+      src: '/images/pt-br/app-store-badge.svg',
+      alt: 'Baixar na App Store',
+      width: 120,
+      height: 40,
+    },
+    playStoreBadge: {
+      src: '/images/pt-br/google-play-badge.png',
+      alt: 'Disponível no Google Play',
+      width: 646,
+      height: 192,
+    },
   },
   hero: {
     badge: 'Por especialistas de Stanford e do Imperial',
@@ -100,8 +112,8 @@ export const ptBr: LandingCopy = {
           'Você vê como está em relação a pessoas parecidas com você, recebe uma previsão de melhora e entende exatamente no que o Limba vai focar.',
         ],
         screen: {
-          src: '/images/pt-br/wellness-profile.png',
-          alt: 'Perfil de bem-estar no Limba com as áreas prioritárias do corpo',
+          src: '/images/pt-br/wellness-body-map.png',
+          alt: 'Perfil de bem-estar no Limba com um mapa do corpo que mostra a lombar como prioridade',
         },
       },
       {
@@ -186,12 +198,11 @@ export const ptBr: LandingCopy = {
       'Feito com ❤️ por especialistas em saúde do Imperial College London e de Stanford',
     copyright: '© 2025 Limba. Todos os direitos reservados.',
     legalNavLabel: 'Links legais',
-    // These pages only exist in English for now.
     legalLinks: [
-      { label: 'Política de Privacidade (em inglês)', href: '/privacy-policy' },
-      { label: 'Saúde e Segurança (em inglês)', href: '/health-safety' },
-      { label: 'Termos de Uso (em inglês)', href: '/terms-of-use' },
+      { label: 'Política de Privacidade', href: '/pt-br/privacy-policy' },
+      { label: 'Orientações de Saúde e Segurança', href: '/pt-br/health-safety' },
+      { label: 'Termos de Uso', href: '/pt-br/terms-of-use' },
     ],
-    otherLanguage: { label: 'English', href: '/', lang: 'en' },
+    otherLanguage: { label: 'English', to: 'en' },
   },
 }

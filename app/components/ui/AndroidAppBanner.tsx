@@ -31,7 +31,7 @@ const PT_BR: typeof EN = {
 export function AndroidAppBanner() {
   const [visible, setVisible] = useState(false)
   // Lives in the root layout, above the page, so it reads the language from the path.
-  const text = usePathname() === '/pt-br' ? PT_BR : EN
+  const text = usePathname()?.startsWith('/pt-br') ? PT_BR : EN
 
   useEffect(() => {
     const isAndroid = /android/i.test(navigator.userAgent)

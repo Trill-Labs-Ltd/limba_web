@@ -7,6 +7,14 @@ export const metadata: Metadata = {
   title: 'Privacy Policy | Limba',
   description:
     'Privacy Policy for Limba - Learn how we collect, use, and protect your personal data. We process health-related information only with your explicit consent. Learn how we use third-party AI services to personalise your experience.',
+  alternates: {
+    canonical: 'https://getlimba.com/privacy-policy',
+    languages: {
+      en: 'https://getlimba.com/privacy-policy',
+      'pt-BR': 'https://getlimba.com/pt-br/privacy-policy',
+      'x-default': 'https://getlimba.com/privacy-policy',
+    },
+  },
 }
 
 export default function PrivacyPolicyPage() {
