@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Inter } from 'next/font/google'
+import localFont from 'next/font/local'
 import { summarise, type PlayableStretch } from '@/app/lib/sharedRoutine'
 import { canGoBack, PREVIEW_SECONDS } from './playerMachine'
 import { usePlayer } from './usePlayer'
@@ -12,10 +12,13 @@ import { PlayingScreen } from './PlayingScreen'
 import { CompleteView } from './CompleteView'
 import { AppScaleProvider, MAX_COLUMN_WIDTH } from './appScale'
 
-// The app's typeface (Inter 400-700).
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+// The app's typeface (Inter 400-700, Latin, one variable file). Kept in the repo
+// because next/font/google fetches it on every build, and the build crashes when
+// Google returns a font URL without a file extension (vercel/next.js#99114).
+const inter = localFont({
+  src: './fonts/inter-latin-variable.woff2',
+  weight: '400 700',
+  style: 'normal',
   display: 'swap',
 })
 
