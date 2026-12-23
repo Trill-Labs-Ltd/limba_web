@@ -2,13 +2,36 @@
 
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
+import { usePathname } from 'next/navigation'
 
-const PLAY_STORE_URL =
-  'https://play.google.com/store/apps/details?id=com.trillLabs.limba'
 const DISMISSED_KEY = 'limba_android_banner_dismissed'
+
+const EN = {
+  lang: 'en-GB',
+  href: 'https://play.google.com/store/apps/details?id=com.trillLabs.limba',
+  label: 'Get Limba on Google Play',
+  icon: 'Limba app icon',
+  price: 'Free · Google Play',
+  install: 'Install',
+  installLabel: 'Install Limba on Google Play',
+  dismiss: 'Dismiss banner',
+}
+
+const PT_BR: typeof EN = {
+  lang: 'pt-BR',
+  href: 'https://play.google.com/store/apps/details?id=com.trillLabs.limba&hl=pt_BR',
+  label: 'Baixe o Limba no Google Play',
+  icon: 'Ícone do app Limba',
+  price: 'Grátis · Google Play',
+  install: 'Instalar',
+  installLabel: 'Instalar o Limba pelo Google Play',
+  dismiss: 'Fechar aviso',
+}
 
 export function AndroidAppBanner() {
   const [visible, setVisible] = useState(false)
+  // Lives in the root layout, above the page, so it reads the language from the path.
+  const text = usePathname() === '/pt-br' ? PT_BR : EN
 
   useEffect(() => {
     const isAndroid = /android/i.test(navigator.userAgent)
@@ -28,13 +51,14 @@ export function AndroidAppBanner() {
   return (
     <div
       role="banner"
-      aria-label="Get Limba on Google Play"
+      lang={text.lang}
+      aria-label={text.label}
       className="flex items-center gap-3 bg-gray-50 border-b border-gray-200 px-3 py-2 w-full"
     >
       {/* App icon */}
       <Image
         src="/images/LIMBA@2x.png"
-        alt="Limba app icon"
+        alt={text.icon}
         width={40}
         height={40}
         className="rounded-lg flex-shrink-0 h-10 w-10 object-contain"
@@ -46,25 +70,25 @@ export function AndroidAppBanner() {
           Limba
         </p>
         <p className="text-xs text-gray-500 leading-tight truncate">
-          Free · Google Play
+          {text.price}
         </p>
       </div>
 
       {/* Install CTA */}
       <a
-        href={PLAY_STORE_URL}
+        href={text.href}
         target="_blank"
         rel="noopener noreferrer"
         className="flex-shrink-0 bg-teal-500 hover:bg-teal-600 text-white text-xs font-semibold px-4 py-1.5 rounded-full transition-colors"
-        aria-label="Install Limba on Google Play"
+        aria-label={text.installLabel}
       >
-        Install
+        {text.install}
       </a>
 
       {/* Dismiss */}
       <button
         onClick={dismiss}
-        aria-label="Dismiss banner"
+        aria-label={text.dismiss}
         className="flex-shrink-0 text-gray-400 hover:text-gray-600 p-1 -mr-1 transition-colors"
       >
         <svg

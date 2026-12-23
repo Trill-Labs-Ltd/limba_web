@@ -1,9 +1,11 @@
 'use client'
 
-import { Badge, DownloadButtons, PhoneMockup } from '@/app/components/ui'
-import { heroContent } from '@/app/lib/data'
+import { Badge, DownloadButtons } from '@/app/components/ui'
+import { landingCopy, type Locale } from '@/app/lib/landing'
+import { HeroPhones } from './HeroPhones'
 
-export function HeroSection() {
+export function HeroSection({ locale = 'en' }: { locale?: Locale }) {
+  const { hero, store } = landingCopy[locale]
   return (
     <section className="w-full overflow-hidden bg-gradient-to-b from-teal-100 to-teal-50">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
@@ -19,24 +21,24 @@ export function HeroSection() {
                 />
               }
             >
-              {heroContent.badge}
+              {hero.badge}
             </Badge>
 
             {/* Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-teal-900 leading-tight">
-              {heroContent.headline}{' '}
-              <span className="text-teal-500">{heroContent.highlightedText}</span>{' '}
-              {heroContent.headlineContinued}
+              {hero.headline}{' '}
+              <span className="text-teal-500">{hero.highlightedText}</span>{' '}
+              {hero.headlineContinued}
             </h1>
 
             {/* Supporting Paragraph */}
             <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
-              {heroContent.description}
+              {hero.description}
             </p>
 
             {/* CTAs */}
             <div className="space-y-3 pt-2">
-              <DownloadButtons />
+              <DownloadButtons {...store} />
             </div>
           </div>
 
@@ -50,39 +52,7 @@ export function HeroSection() {
                 aria-hidden="true"
               />
               
-              {/* Phone container — Ask Limba centered front, Wellness Library + Home flanking.
-                  Widths are fractions of the column so the row cannot cover the copy. */}
-              <div className="relative flex items-end justify-center py-6 px-1 sm:px-2 md:px-4">
-                {/* Left — Child's Pose stretch detail (matches carousel) */}
-                <div className="relative z-0 w-[31%] -mr-[3%] mt-6 sm:mt-8 md:mt-12 min-w-0 animate-float transition-transform duration-300 hover:scale-105 hover:-translate-y-2">
-                  <PhoneMockup
-                    src="/images/preview-routine.png"
-                    alt="Limba stretch detail screen showing Child's Pose instructions"
-                    sizes="(min-width: 1024px) 220px, 31vw"
-                    priority
-                  />
-                </div>
-
-                {/* Middle / primary — Ask Limba */}
-                <div className="relative z-20 w-[40%] min-w-0 animate-float transition-transform duration-300 hover:scale-105 hover:-translate-y-2">
-                  <PhoneMockup
-                    src="/images/ask-limba.png"
-                    alt="Ask Limba conversational screen"
-                    sizes="(min-width: 1024px) 280px, 40vw"
-                    priority
-                  />
-                </div>
-
-                {/* Right — Home dashboard */}
-                <div className="relative z-10 w-[31%] -ml-[3%] mt-6 sm:mt-8 md:mt-12 min-w-0 animate-float transition-transform duration-300 hover:scale-105 hover:-translate-y-2">
-                  <PhoneMockup
-                    src="/images/dashboard.png"
-                    alt="Limba home screen with today's routine and the Find your fix Journeys section"
-                    sizes="(min-width: 1024px) 220px, 31vw"
-                    priority
-                  />
-                </div>
-              </div>
+              <HeroPhones locale={locale} />
             </div>
           </div>
         </div>

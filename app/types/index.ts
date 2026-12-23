@@ -24,6 +24,8 @@ export interface LogoProps {
   className?: string
   showText?: boolean
   variant?: 'dark' | 'light'
+  href?: string
+  label?: string
 }
 
 export interface PhoneMockupProps {

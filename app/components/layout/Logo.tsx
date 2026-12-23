@@ -3,14 +3,20 @@ import Link from 'next/link'
 import type { LogoProps } from '@/app/types'
 import { APP_NAME } from '@/app/lib/constants'
 
-export function Logo({ className = '', showText = false, variant = 'dark' }: LogoProps) {
+export function Logo({
+  className = '',
+  showText = false,
+  variant = 'dark',
+  href = '/',
+  label = `${APP_NAME} home`,
+}: LogoProps) {
   const isLight = variant === 'light'
 
   return (
     <Link 
-      href="/" 
+      href={href}
       className={`flex items-center gap-3 ${className} transition-opacity hover:opacity-80`}
-      aria-label={`${APP_NAME} home`}
+      aria-label={label}
     >
       <Image
         src="/images/LIMBA@2x.png"

@@ -14,6 +14,8 @@ interface DownloadButtonsProps {
   appStoreHref?: string
   /** Override the Google Play link, e.g. with an AppsFlyer OneLink. */
   playStoreHref?: string
+  appStoreLabel?: string
+  playStoreLabel?: string
 }
 
 export function DownloadButtons({
@@ -22,6 +24,8 @@ export function DownloadButtons({
   size = 'md',
   appStoreHref = APP_STORE_URL,
   playStoreHref = PLAY_STORE_URL,
+  appStoreLabel = 'Download Limba on the App Store',
+  playStoreLabel = 'Download Limba on Google Play',
 }: DownloadButtonsProps) {
   const justifyClass =
     justify === 'center'
@@ -41,7 +45,7 @@ export function DownloadButtons({
         href={appStoreHref}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Download Limba on the App Store"
+        aria-label={appStoreLabel}
         className="inline-flex transition-all duration-200 hover:scale-[1.02] active:scale-95"
       >
         <Image
@@ -58,7 +62,7 @@ export function DownloadButtons({
         href={playStoreHref}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Download Limba on Google Play"
+        aria-label={playStoreLabel}
         className="inline-flex transition-all duration-200 hover:scale-[1.02] active:scale-95"
       >
         <Image
