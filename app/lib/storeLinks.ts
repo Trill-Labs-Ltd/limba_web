@@ -28,6 +28,12 @@ const APP_STORE_ID = '6756675956'
  */
 export const APPLE_PROVIDER_TOKEN = '128361168'
 
+/**
+ * App Store custom product page "Mobility after 60" (its `ppid`). Only shows
+ * once Apple has approved the page.
+ */
+export const MOBILITY_PRODUCT_PAGE_ID = '5e65f621-86c2-4fc8-a25a-656c0a4ac012'
+
 /** AppsFlyer OneLink template (AppsFlyer → Engage → OneLink Management). */
 export const ONELINK_URL = 'https://limba.onelink.me/B1YQ'
 
@@ -49,14 +55,18 @@ export interface Campaign {
    * Instagram.
    */
   campaign: string
+  /** App Store custom product page (`ppid`) for iPhone. Default page if unset. */
+  productPageId?: string
 }
 
+/** A character's bio link. Their audience is older, so iPhone gets Mobility after 60. */
 function persona(name: string, source: string, medium = 'social'): Campaign {
   return {
     mediaSource: `${name}_${source}`,
     source,
     medium,
     campaign: `${name}_${source}_bio_link`,
+    productPageId: MOBILITY_PRODUCT_PAGE_ID,
   }
 }
 
@@ -71,6 +81,8 @@ export const CAMPAIGNS: Record<string, Campaign> = {
   amanda: persona('amanda', 'facebook'),
   'amanda-ig': persona('amanda', 'instagram'),
   'amanda-tiktok': persona('amanda', 'tiktok'),
+  denise: persona('denise', 'facebook'),
+  'denise-ig': persona('denise', 'instagram'),
 }
 
 const SLUG_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/
@@ -116,6 +128,7 @@ export function appStoreUrl(
     ct: c.campaign.slice(0, 40),
     mt: '8',
   })
+  if (c.productPageId) params.set('ppid', c.productPageId)
   return `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?${params}`
 }
 

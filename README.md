@@ -70,6 +70,11 @@ never raw store links. Defined in `app/lib/storeLinks.ts`.
 | Tracy, Instagram | `getlimba.com/go/tracy-ig` | `tracy_instagram` | `tracy_instagram_bio_link` |
 | Amanda, Facebook | `getlimba.com/go/amanda` | `amanda_facebook` | `amanda_facebook_bio_link` |
 | Amanda, Instagram | `getlimba.com/go/amanda-ig` | `amanda_instagram` | `amanda_instagram_bio_link` |
+| Denise, Facebook | `getlimba.com/go/denise` | `denise_facebook` | `denise_facebook_bio_link` |
+| Denise, Instagram | `getlimba.com/go/denise-ig` | `denise_instagram` | `denise_instagram_bio_link` |
+
+On iPhone, every character link opens the App Store custom product page
+"Mobility after 60" (`MOBILITY_PRODUCT_PAGE_ID`).
 
 `tracy-tiktok` and `amanda-tiktok` follow the same pattern. Any other slug works
 too: its source is `getlimba_go` and its campaign is the slug.

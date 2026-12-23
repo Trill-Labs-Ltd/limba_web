@@ -1,5 +1,6 @@
 import {
   CAMPAIGNS,
+  MOBILITY_PRODUCT_PAGE_ID,
   campaignFor,
   oneLinkUrl,
   platformFor,
@@ -17,6 +18,23 @@ const FB_CRAWLER =
 const ORIGIN = 'https://www.getlimba.com'
 
 describe('storeRedirectFor', () => {
+  it.each(Object.keys(CAMPAIGNS))(
+    'sends iPhone from /go/%s to Mobility after 60 and keeps the campaign',
+    (slug) => {
+      const url = new URL(storeRedirectFor(slug, IPHONE_FB, ORIGIN))
+      expect(url.searchParams.get('ppid')).toBe(
+        '5e65f621-86c2-4fc8-a25a-656c0a4ac012'
+      )
+      expect(url.searchParams.get('ct')).toBe(CAMPAIGNS[slug].campaign)
+      expect(url.searchParams.get('pt')).toBe('128361168')
+    }
+  )
+
+  it('leaves other links on the default App Store page', () => {
+    const url = new URL(storeRedirectFor('newsletter', IPHONE_FB, ORIGIN))
+    expect(url.searchParams.has('ppid')).toBe(false)
+  })
+
   it('sends Android through OneLink with the persona as media source', () => {
     const url = new URL(storeRedirectFor('tracy', ANDROID_FB, ORIGIN))
     expect(url.origin + url.pathname).toBe('https://limba.onelink.me/B1YQ')
@@ -70,6 +88,18 @@ describe('campaignFor', () => {
       source: 'tiktok',
       medium: 'social',
       campaign: 'amanda_tiktok_bio_link',
+      productPageId: MOBILITY_PRODUCT_PAGE_ID,
+    })
+  })
+
+  it('names Denise by persona and platform', () => {
+    expect(campaignFor('denise')).toMatchObject({
+      mediaSource: 'denise_facebook',
+      campaign: 'denise_facebook_bio_link',
+    })
+    expect(campaignFor('Denise-IG')).toMatchObject({
+      mediaSource: 'denise_instagram',
+      campaign: 'denise_instagram_bio_link',
     })
   })
 
