@@ -32,7 +32,7 @@ export const APPLE_PROVIDER_TOKEN = '128361168'
  * App Store custom product page "Mobility after 60" (its `ppid`). Only shows
  * once Apple has approved the page.
  */
-export const MOBILITY_PRODUCT_PAGE_ID = '5e65f621-86c2-4fc8-a25a-656c0a4ac012'
+export const MOBILITY_PRODUCT_PAGE_ID = '48a84120-cd57-41a4-95b3-4823cc44218c'
 
 /** AppsFlyer OneLink template (AppsFlyer → Engage → OneLink Management). */
 export const ONELINK_URL = 'https://limba.onelink.me/B1YQ'

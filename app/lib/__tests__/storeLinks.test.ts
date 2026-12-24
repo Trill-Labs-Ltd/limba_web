@@ -23,7 +23,7 @@ describe('storeRedirectFor', () => {
     (slug) => {
       const url = new URL(storeRedirectFor(slug, IPHONE_FB, ORIGIN))
       expect(url.searchParams.get('ppid')).toBe(
-        '5e65f621-86c2-4fc8-a25a-656c0a4ac012'
+        '48a84120-cd57-41a4-95b3-4823cc44218c'
       )
       expect(url.searchParams.get('ct')).toBe(CAMPAIGNS[slug].campaign)
       expect(url.searchParams.get('pt')).toBe('128361168')
