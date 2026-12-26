@@ -3,7 +3,6 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { Header, Footer } from '@/app/components/layout'
-import { DownloadButtons } from '@/app/components/ui'
 import { TAILWIND_CLASSES } from '@/app/lib/constants'
 import {
   buildOneLinkUrl,
@@ -14,6 +13,7 @@ import {
   type PlayableStretch,
 } from '@/app/lib/sharedRoutine'
 import { fetchSharedRoutine } from '@/app/lib/sharedRoutineApi'
+import { RoutineDownloadButtons } from './RoutineDownloadButtons'
 import { SharedRoutineExperience } from './SharedRoutineExperience'
 
 // Every view must hit the backend: it checks expiry, counts the view and signs
@@ -105,6 +105,12 @@ export default async function SharedRoutinePage({
 
   const { stretchCount, totalMinutes } = summarise(routine.stretches)
   const oneLink = buildOneLinkUrl(params.code)
+  const info = {
+    code: params.code,
+    senderUserId: routine.senderId,
+    moves: stretchCount,
+    minutes: totalMinutes,
+  }
 
   return (
     <main className="min-h-screen bg-white">
@@ -135,18 +141,13 @@ export default async function SharedRoutinePage({
           </div>
           <div className="mb-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
             <SharedRoutineExperience
-              code={params.code}
+              routine={info}
               senderName={routine.senderName}
-              senderUserId={routine.senderId}
               stretches={routine.stretches}
               oneLink={oneLink}
             />
           </div>
-          <DownloadButtons
-            justify="center"
-            appStoreHref={oneLink ?? undefined}
-            playStoreHref={oneLink ?? undefined}
-          />
+          <RoutineDownloadButtons routine={info} oneLink={oneLink} />
         </div>
       </section>
       <Footer />

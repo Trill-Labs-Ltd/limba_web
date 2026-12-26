@@ -34,6 +34,8 @@ interface DownloadButtonsProps {
   /** Badge pictures in another language. */
   appStoreBadge?: Badge
   playStoreBadge?: Badge
+  /** Client components only: called when a badge is tapped. */
+  onStoreClick?: (store: 'app_store' | 'google_play') => void
 }
 
 export function DownloadButtons({
@@ -46,6 +48,7 @@ export function DownloadButtons({
   playStoreLabel = 'Download Limba on Google Play',
   appStoreBadge = APP_STORE_BADGE,
   playStoreBadge = PLAY_STORE_BADGE,
+  onStoreClick,
 }: DownloadButtonsProps) {
   const justifyClass =
     justify === 'center'
@@ -66,6 +69,7 @@ export function DownloadButtons({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={appStoreLabel}
+        onClick={onStoreClick && (() => onStoreClick('app_store'))}
         className="inline-flex transition-all duration-200 hover:scale-[1.02] active:scale-95"
       >
         <Image
@@ -81,6 +85,7 @@ export function DownloadButtons({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={playStoreLabel}
+        onClick={onStoreClick && (() => onStoreClick('google_play'))}
         className="inline-flex transition-all duration-200 hover:scale-[1.02] active:scale-95"
       >
         <Image

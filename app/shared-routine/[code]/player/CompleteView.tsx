@@ -11,6 +11,7 @@ import { CheckCircleIcon, PersonSimpleTaiChiDuotoneIcon } from './appIcons'
 import { useAppScale } from './appScale'
 import { FeatureCarousel } from './FeatureCarousel'
 import { WithWordmark } from './Wordmark'
+import type { Store } from '../shareEvents'
 import styles from './player.module.css'
 
 /**
@@ -32,6 +33,7 @@ interface CompleteViewProps {
   oneLink: string | null
   /** Sender's first name, for the feature strip's heading. */
   senderName: string | null
+  onStoreClick?: (store: Store) => void
 }
 
 /** Store link for this device when OneLink isn't configured. */
@@ -65,6 +67,7 @@ export function CompleteView({
   summary,
   oneLink,
   senderName,
+  onStoreClick,
 }: CompleteViewProps) {
   const { s, vs, ms } = useAppScale()
   // Resolved after mount so the server and client render the same href.
@@ -203,6 +206,7 @@ export function CompleteView({
         >
           <a
             href={downloadHref}
+            onClick={() => onStoreClick?.('auto')}
             className={`flex w-full items-center justify-center bg-[#008080] font-bold text-white ${styles.glow}`}
             style={{
               height: vs(56),
@@ -219,6 +223,7 @@ export function CompleteView({
               size="sm"
               appStoreHref={oneLink ?? undefined}
               playStoreHref={oneLink ?? undefined}
+              onStoreClick={onStoreClick}
             />
           </div>
         </div>

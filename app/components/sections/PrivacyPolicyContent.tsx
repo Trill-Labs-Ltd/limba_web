@@ -90,6 +90,9 @@ export function PrivacyPolicyContent() {
             <li>Operating system</li>
             <li>Basic device identifiers</li>
           </ul>
+          <p className="text-gray-600 leading-relaxed">
+            If you open a shared routine on our website, we record anonymous usage: the type of device, your country, the app or kind of site you came from, and how far you get. We do not use cookies for this, and these records do not include your name or IP address.
+          </p>
         </div>
 
         <div className="space-y-3">

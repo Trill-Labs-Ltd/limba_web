@@ -1,20 +1,77 @@
 /** Events the /shared-routine/<code> page reports to /api/share-event (Mixpanel, EU). */
-export type ShareEvent = 'routine_share_link_opened' | 'routine_share_completed'
+export type ShareEvent =
+  | 'routine_share_link_opened'
+  | 'routine_share_started'
+  | 'routine_share_move_reached'
+  | 'routine_share_stopped'
+  | 'routine_share_completed'
+  | 'routine_share_store_clicked'
 
-interface ShareEventPayload {
+/** `auto`: one button that picks the store for the phone. */
+export type Store = 'app_store' | 'google_play' | 'auto'
+
+/** What the page knows about the routine; the same on every event. */
+export interface RoutineInfo {
   code: string
   senderUserId: string | null
-  /** Per-tab anonymous id, so an open and a completion can be joined. */
-  distinctId: string | null
+  moves: number
+  minutes: number
+}
+
+/** Where on the page a store link was tapped. */
+export type Placement = 'routine_page' | 'finish_screen' | 'header' | 'footer' | 'top_banner'
+
+export interface ShareEventDetails {
+  /** 1 for the first move. */
+  moveNumber?: number
+  moveName?: string
+  store?: Store
+  placement?: Placement
+}
+
+/**
+ * One anonymous id per page load (memory only, no cookies or storage), so an
+ * open, a completion and a store tap from the same visit can be joined.
+ */
+let visitId: string | null = null
+function idForVisit(): string | null {
+  if (!visitId && typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    visitId = crypto.randomUUID()
+  }
+  return visitId
+}
+
+function referrerHost(): string | null {
+  try {
+    return document.referrer ? new URL(document.referrer).hostname : null
+  } catch {
+    return null
+  }
 }
 
 /** Fire and forget: analytics never surfaces an error to the visitor. */
-export function sendShareEvent(event: ShareEvent, { code, senderUserId, distinctId }: ShareEventPayload): void {
-  fetch('/api/share-event', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ event, code, sender_user_id: senderUserId, distinct_id: distinctId }),
-    credentials: 'omit',
-    keepalive: true,
-  }).catch(() => {})
+export function sendShareEvent(event: ShareEvent, routine: RoutineInfo, details: ShareEventDetails = {}): void {
+  try {
+    fetch('/api/share-event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        event,
+        code: routine.code,
+        sender_user_id: routine.senderUserId,
+        distinct_id: idForVisit(),
+        moves: routine.moves,
+        minutes: routine.minutes,
+        referrer_host: referrerHost(),
+        move_number: details.moveNumber,
+        move_name: details.moveName,
+        store: details.store,
+        placement: details.placement,
+      }),
+      credentials: 'omit',
+      keepalive: true,
+    }).catch(() => {})
+  } catch {
+    // Same promise as above.
+  }
 }

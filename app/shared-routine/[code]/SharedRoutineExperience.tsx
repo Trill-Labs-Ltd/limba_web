@@ -5,53 +5,47 @@ import { TAILWIND_CLASSES } from '@/app/lib/constants'
 import type { PlayableStretch } from '@/app/lib/sharedRoutine'
 import { RoutinePlayer } from './player/RoutinePlayer'
 import { unlockAudio } from './player/cues'
-import { sendShareEvent } from './shareEvents'
+import { sendShareEvent, type Placement, type RoutineInfo, type Store } from './shareEvents'
 
 interface SharedRoutineExperienceProps {
-  code: string
+  routine: RoutineInfo
   /** Sender's first name, shown on the player's finish screen. */
   senderName: string | null
-  senderUserId: string | null
   stretches: PlayableStretch[]
   oneLink: string | null
 }
 
-function newDistinctId(): string | null {
-  return typeof crypto !== 'undefined' &&
-    typeof crypto.randomUUID === 'function'
-    ? crypto.randomUUID()
-    : null
-}
-
 /**
  * The interactive part of /shared-routine/<code>: reports the open, offers "Start routine",
- * runs the browser player and reports a completion. One anonymous id per tab
- * (memory only, no cookies or storage) ties the open and completion together.
+ * runs the browser player and reports how far they got (see shareEvents.ts).
  */
 export function SharedRoutineExperience({
-  code,
+  routine,
   senderName,
-  senderUserId,
   stretches,
   oneLink,
 }: SharedRoutineExperienceProps) {
-  const distinctId = useRef<string | null>(null)
-  const idForTab = useCallback(() => {
-    distinctId.current = distinctId.current ?? newDistinctId()
-    return distinctId.current
-  }, [])
-
   // Strict Mode runs effects twice in dev; the ref keeps it to one event.
   const openSent = useRef(false)
   useEffect(() => {
     if (openSent.current) return
     openSent.current = true
-    sendShareEvent('routine_share_link_opened', {
-      code,
-      senderUserId,
-      distinctId: idForTab(),
-    })
-  }, [code, senderUserId, idForTab])
+    sendShareEvent('routine_share_link_opened', routine)
+  }, [routine])
+
+  // How far this run got. `ended` stops a second report for the same run.
+  const progress = useRef({ move: 0, ended: false })
+  // The site's own header, footer and Android banner also link to the stores.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const link = e.target instanceof Element ? e.target.closest('a') : null
+      const store = link && storeFor(link.href)
+      const placement = link && siteAreaFor(link)
+      if (store && placement) sendShareEvent('routine_share_store_clicked', routine, { store, placement })
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [routine])
 
   const [run, setRun] = useState(0)
   const open = run > 0
@@ -59,15 +53,45 @@ export function SharedRoutineExperience({
   const start = () => {
     unlockAudio() // must happen inside the click for browsers to allow sound
     setRun((n) => n + 1)
+    progress.current = { move: 0, ended: false }
+    sendShareEvent('routine_share_started', routine)
   }
-  const close = useCallback(() => setRun(0), [])
+
+  const moveReached = useCallback(
+    (index: number) => {
+      if (index + 1 <= progress.current.move) return // went back a move
+      progress.current.move = index + 1
+      sendShareEvent('routine_share_move_reached', routine, moveDetails(stretches, index + 1))
+    },
+    [routine, stretches]
+  )
+  const stopped = useCallback(() => {
+    const p = progress.current
+    if (p.ended || p.move === 0) return
+    p.ended = true
+    sendShareEvent('routine_share_stopped', routine, moveDetails(stretches, p.move))
+  }, [routine, stretches])
   const completed = useCallback(() => {
-    sendShareEvent('routine_share_completed', {
-      code,
-      senderUserId,
-      distinctId: idForTab(),
-    })
-  }, [code, senderUserId, idForTab])
+    progress.current.ended = true
+    sendShareEvent('routine_share_completed', routine)
+  }, [routine])
+  const close = useCallback(() => {
+    stopped()
+    setRun(0)
+  }, [stopped])
+  const storeClicked = useCallback(
+    (store: Store) =>
+      sendShareEvent('routine_share_store_clicked', routine, { store, placement: 'finish_screen' }),
+    [routine]
+  )
+
+  // Leaving the page mid-routine counts as stopping. Some in-app browsers never
+  // send this, which is why every move reached is reported as well.
+  useEffect(() => {
+    if (!open) return
+    window.addEventListener('pagehide', stopped)
+    return () => window.removeEventListener('pagehide', stopped)
+  }, [open, stopped])
 
   useEffect(() => {
     if (!open) return
@@ -90,14 +114,33 @@ export function SharedRoutineExperience({
       {open && (
         <RoutinePlayer
           key={run}
-          code={code}
+          code={routine.code}
           senderName={senderName}
           stretches={stretches}
           oneLink={oneLink}
           onClose={close}
           onCompleted={completed}
+          onMoveReached={moveReached}
+          onStoreClick={storeClicked}
         />
       )}
     </>
   )
+}
+
+function storeFor(href: string): Store | null {
+  if (href.startsWith('https://apps.apple.com/')) return 'app_store'
+  if (href.startsWith('https://play.google.com/')) return 'google_play'
+  return null
+}
+
+function siteAreaFor(link: Element): Placement | null {
+  if (link.closest('header')) return 'header'
+  if (link.closest('footer')) return 'footer'
+  if (link.closest('[role="banner"]')) return 'top_banner'
+  return null
+}
+
+function moveDetails(stretches: PlayableStretch[], moveNumber: number) {
+  return { moveNumber, moveName: stretches[moveNumber - 1]?.name }
 }

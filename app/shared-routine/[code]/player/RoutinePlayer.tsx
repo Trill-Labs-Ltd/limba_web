@@ -11,6 +11,7 @@ import { SwapScreen } from './SwapScreen'
 import { PlayingScreen } from './PlayingScreen'
 import { CompleteView } from './CompleteView'
 import { AppScaleProvider, MAX_COLUMN_WIDTH } from './appScale'
+import type { Store } from '../shareEvents'
 
 // The app's typeface (Inter 400-700, Latin, one variable file). Kept in the repo
 // because next/font/google fetches it on every build, and the build crashes when
@@ -30,6 +31,9 @@ interface RoutinePlayerProps {
   oneLink: string | null
   onClose: () => void
   onCompleted: () => void
+  /** The move that just began (0-based), for analytics. */
+  onMoveReached?: (index: number) => void
+  onStoreClick?: (store: Store) => void
 }
 
 interface VideoSource {
@@ -57,6 +61,8 @@ export function RoutinePlayer({
   oneLink,
   onClose,
   onCompleted,
+  onMoveReached,
+  onStoreClick,
 }: RoutinePlayerProps) {
   const [muted, setMuted] = useState(false)
   useEffect(() => setMuted(readMuted()), [])
@@ -137,6 +143,12 @@ export function RoutinePlayer({
     }
   }, [state.phase, onCompleted])
 
+  // A move counts once it is playing, not during its "Get ready" countdown.
+  const playing = state.phase === 'playing'
+  useEffect(() => {
+    if (playing) onMoveReached?.(state.index)
+  }, [playing, state.index, onMoveReached])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -168,6 +180,7 @@ export function RoutinePlayer({
               summary={summarise(stretches)}
               oneLink={oneLink}
               senderName={senderName}
+              onStoreClick={onStoreClick}
             />
           )}
 

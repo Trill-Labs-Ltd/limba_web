@@ -1,14 +1,25 @@
 import { isBotUserAgent } from '@/app/lib/botUserAgent'
+import { characterRoutine, LIMBA_USER } from '@/app/lib/characterRoutines'
 import { isValidShareCode } from '@/app/lib/sharedRoutine'
+import { platformFor } from '@/app/lib/storeLinks'
+import { cameFrom, countryFor, osFor } from '@/app/lib/visitorInfo'
 
 /**
  * Beacon from /shared-routine/<code>: tracks the web side of the share funnel in Mixpanel (EU):
- *   routine_share_link_opened — a person opened the page
- *   routine_share_completed   — they finished the routine in the browser player
+ *   routine_share_link_opened   — a person opened the page
+ *   routine_share_started       — they pressed Start routine
+ *   routine_share_move_reached  — a move began playing (the highest one is where they got to)
+ *   routine_share_stopped       — they closed the player or left before the end
+ *   routine_share_completed     — they finished the routine in the browser player
+ *   routine_share_store_clicked — they tapped through to an app store
+ *
+ * Each says which character shared it (`limba_user` for a real person), its length, the device, the
+ * country and the app or kind of site they came from. No names, IP addresses
+ * or full web addresses are sent.
  *
  * - Link-preview and crawler user agents are ignored, so only people count.
  * - distinct_id is the page's per-tab anonymous id (memory only, no cookies),
- *   so an open and a completion from the same tab join up. A missing or bad id
+ *   so everything from the same tab joins up. A missing or bad id
  *   gets a random one. Attribution to an install happens in the app (AppsFlyer).
  * - No-op when MIXPANEL_PROJECT_TOKEN is unset (local dev, previews).
  *
@@ -19,15 +30,38 @@ const MIXPANEL_TRACK_URL = 'https://api-eu.mixpanel.com/track?ip=0'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-const EVENTS = new Set(['routine_share_link_opened', 'routine_share_completed'])
+const EVENTS = new Set([
+  'routine_share_link_opened',
+  'routine_share_started',
+  'routine_share_move_reached',
+  'routine_share_stopped',
+  'routine_share_completed',
+  'routine_share_store_clicked',
+])
+const STORES = new Set(['app_store', 'google_play', 'auto'])
+const PLACEMENTS = new Set(['routine_page', 'finish_screen', 'header', 'footer', 'top_banner'])
 
 const noContent = () => new Response(null, { status: 204 })
 
 const uuidOrNull = (value: unknown): string | null =>
   typeof value === 'string' && UUID_RE.test(value) ? value : null
 
+const countOrNull = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 200 ? value : null
+
+const oneOf = (allowed: Set<string>, value: unknown): string | null =>
+  typeof value === 'string' && allowed.has(value) ? value : null
+
+const shortText = (value: unknown): string | null =>
+  typeof value === 'string' && value.trim() ? value.trim().slice(0, 80) : null
+
+/** Leaves out what we don't know, so Mixpanel shows "(not set)" rather than an empty value. */
+const known = (properties: Record<string, string | number | null>) =>
+  Object.fromEntries(Object.entries(properties).filter(([, value]) => value !== null))
+
 export async function POST(request: Request) {
-  if (isBotUserAgent(request.headers.get('user-agent'))) return noContent()
+  const userAgent = request.headers.get('user-agent')
+  if (isBotUserAgent(userAgent)) return noContent()
 
   let body: unknown
   try {
@@ -36,19 +70,15 @@ export async function POST(request: Request) {
     return new Response(null, { status: 400 })
   }
 
-  const { event, code, sender_user_id, distinct_id } = (body ?? {}) as {
-    event?: unknown
-    code?: unknown
-    sender_user_id?: unknown
-    distinct_id?: unknown
-  }
+  const fields = (body ?? {}) as Record<string, unknown>
+  const { event, code, sender_user_id, distinct_id } = fields
   if (typeof event !== 'string' || !EVENTS.has(event)) return new Response(null, { status: 400 })
   if (!isValidShareCode(code)) return new Response(null, { status: 400 })
 
   const token = process.env.MIXPANEL_PROJECT_TOKEN
   if (!token) return noContent()
 
-
+  const ours = characterRoutine(code)
   try {
     const res = await fetch(MIXPANEL_TRACK_URL, {
       method: 'POST',
@@ -62,6 +92,21 @@ export async function POST(request: Request) {
             code,
             platform: 'web',
             sender_user_id: uuidOrNull(sender_user_id),
+            shared_by: ours?.sharedBy ?? LIMBA_USER,
+            ...known({
+              routine: ours?.routine ?? null,
+              moves: countOrNull(fields.moves),
+              minutes: countOrNull(fields.minutes),
+              device: platformFor(userAgent),
+              came_from: cameFrom(userAgent, fields.referrer_host),
+              move_number: countOrNull(fields.move_number),
+              move_name: shortText(fields.move_name),
+              store: oneOf(STORES, fields.store),
+              placement: oneOf(PLACEMENTS, fields.placement),
+              // Mixpanel's own names, so its Country and Operating System columns fill in.
+              mp_country_code: countryFor(request.headers.get('x-vercel-ip-country')),
+              $os: osFor(userAgent),
+            }),
           },
         },
       ]),
