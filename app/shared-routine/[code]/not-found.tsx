@@ -27,7 +27,7 @@ export default function SharedRoutineNotFound() {
           </h1>
           <p className="text-lg text-gray-600 mb-10">
             Ask for a new link. In the meantime, Limba builds you your own
-            stretch routine in under 5 minutes a day.
+            mobility routine in under 5 minutes a day.
           </p>
           <DownloadButtons justify="center" />
         </div>
