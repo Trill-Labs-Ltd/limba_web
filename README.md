@@ -40,6 +40,9 @@ Create a `.env.local` file in the root directory:
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+# Production only: public replies under keyword comments (/api/keyword-reply)
+UPLOAD_POST_API_KEY=
+UPLOAD_POST_WEBHOOK_SECRET=
 ```
 
 ### Installation
@@ -57,6 +60,14 @@ Open [http://localhost:3000](http://localhost:3000) to view the landing page.
 npm run build
 npm start
 ```
+
+## Keyword comment replies (`/api/keyword-reply`)
+
+Upload-Post calls this when someone comments on a character's Instagram post.
+If the post has a live keyword message and the comment is the keyword, it posts
+a short public reply ("Just sent it to your messages"). Upload-Post sends the
+private message itself. The keyword comes from the caption, so new posts need no
+setup. To turn it off, remove the webhook in Upload-Post.
 
 ## Tracked store links (`/go/<slug>`)
 
