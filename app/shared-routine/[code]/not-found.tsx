@@ -26,8 +26,8 @@ export default function SharedRoutineNotFound() {
             This routine link has expired or doesn&rsquo;t exist
           </h1>
           <p className="text-lg text-gray-600 mb-10">
-            Ask your friend to share it again. In the meantime, Limba builds
-            you your own stretch routine in under 5 minutes a day.
+            Ask for a new link. In the meantime, Limba builds you your own
+            stretch routine in under 5 minutes a day.
           </p>
           <DownloadButtons justify="center" />
         </div>

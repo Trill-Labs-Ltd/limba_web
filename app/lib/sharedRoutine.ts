@@ -107,7 +107,7 @@ export function formatMuscle(muscle: string): string {
 export interface RoutineSummary {
   stretchCount: number
   totalSeconds: number
-  /** Rounded up, so a 61-second routine reads as 2 min, never 0 min. */
+  /** Nearest minute, so 5 min 9 s reads as 5 min. At least 1 for any routine. */
   totalMinutes: number
 }
 
@@ -121,7 +121,7 @@ export function summarise(stretches: PlayableStretch[]): RoutineSummary {
   return {
     stretchCount: list.length,
     totalSeconds,
-    totalMinutes: Math.ceil(totalSeconds / 60),
+    totalMinutes: totalSeconds > 0 ? Math.max(1, Math.round(totalSeconds / 60)) : 0,
   }
 }
 
@@ -152,15 +152,18 @@ export function buildOneLinkUrl(code: string): string | null {
   return `${base}${base.includes('?') ? '&' : '?'}${params.toString()}`
 }
 
-/** Heading used by the page, the metadata and the OG tags. */
+/**
+ * Heading used by the page, the metadata and the OG tags. No name can mean a
+ * friend without one or a routine Limba made, so it doesn't say who sent it.
+ */
 export function sharedRoutineTitle(name: string | null | undefined): string {
   const trimmed = typeof name === 'string' ? name.trim() : ''
   return trimmed
     ? `${trimmed} shared a routine with you`
-    : 'A friend shared a routine with you'
+    : 'A Limba routine for you'
 }
 
 export function sharedRoutineDescription(summary: RoutineSummary): string {
   const stretches = `${summary.stretchCount} ${summary.stretchCount === 1 ? 'stretch' : 'stretches'}`
-  return `${stretches} · ${summary.totalMinutes} min. Free to try in Limba.`
+  return `${stretches} · ${summary.totalMinutes} min. Play it in your browser or in the Limba app.`
 }

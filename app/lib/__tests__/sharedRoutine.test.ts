@@ -123,13 +123,23 @@ describe('toPlayable', () => {
 })
 
 describe('summarise', () => {
-  it('doubles stretches done on both sides and rounds minutes up', () => {
+  it('doubles stretches done on both sides and rounds to the nearest minute', () => {
     const summary = summarise([
       playable({ seconds: 30 }),
       playable({ seconds: 20, bothSides: true }),
       playable({ seconds: 45 }),
     ])
     expect(summary).toEqual({ stretchCount: 3, totalSeconds: 115, totalMinutes: 2 })
+  })
+
+  it.each([
+    [309, 5], // a 5-minute routine that runs a few seconds over
+    [329, 5],
+    [330, 6],
+    [61, 1],
+    [10, 1], // never 0 min
+  ])('shows %i seconds as %i min', (seconds, minutes) => {
+    expect(summarise([playable({ seconds })]).totalMinutes).toBe(minutes)
   })
 
   it('gives whole minutes when the total is exact', () => {
@@ -205,16 +215,16 @@ describe('copy helpers', () => {
   })
 
   it('falls back when there is no name', () => {
-    expect(sharedRoutineTitle(null)).toBe('A friend shared a routine with you')
-    expect(sharedRoutineTitle('   ')).toBe('A friend shared a routine with you')
+    expect(sharedRoutineTitle(null)).toBe('A Limba routine for you')
+    expect(sharedRoutineTitle('   ')).toBe('A Limba routine for you')
   })
 
   it('formats the description', () => {
     expect(
       sharedRoutineDescription({ stretchCount: 5, totalSeconds: 240, totalMinutes: 4 })
-    ).toBe('5 stretches · 4 min. Free to try in Limba.')
+    ).toBe('5 stretches · 4 min. Play it in your browser or in the Limba app.')
     expect(
       sharedRoutineDescription({ stretchCount: 1, totalSeconds: 30, totalMinutes: 1 })
-    ).toBe('1 stretch · 1 min. Free to try in Limba.')
+    ).toBe('1 stretch · 1 min. Play it in your browser or in the Limba app.')
   })
 })

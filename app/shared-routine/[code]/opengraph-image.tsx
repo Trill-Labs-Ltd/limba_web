@@ -48,7 +48,7 @@ export default function OpengraphImage() {
             maxWidth: 900,
           }}
         >
-          A stretch routine was shared with you
+          A stretch routine for you
         </div>
         <div
           style={{
@@ -58,7 +58,7 @@ export default function OpengraphImage() {
             marginTop: 32,
           }}
         >
-          Open it in the Limba app. Free to try.
+          Play it in your browser or in the Limba app.
         </div>
         <div
           style={{
