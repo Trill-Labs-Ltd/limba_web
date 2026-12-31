@@ -1,11 +1,11 @@
 /** Events the /shared-routine/<code> page reports to /api/share-event (Mixpanel, EU). */
 export type ShareEvent =
-  | 'routine_share_link_opened'
-  | 'routine_share_started'
-  | 'routine_share_move_reached'
-  | 'routine_share_stopped'
-  | 'routine_share_completed'
-  | 'routine_share_store_clicked'
+  | 'Routine Share Link Opened'
+  | 'Web Routine Share Started'
+  | 'Web Routine Share Move Reached'
+  | 'Web Routine Share Stopped'
+  | 'Routine Share Completed'
+  | 'Web Routine Share Store Clicked'
 
 /** `auto`: one button that picks the store for the phone. */
 export type Store = 'app_store' | 'google_play' | 'auto'

@@ -4,8 +4,8 @@
 import { POST } from '../route'
 
 /**
- * /api/share-event — the beacon behind routine_share_link_opened and
- * routine_share_completed on the web. Link-preview bots fetch every shared
+ * /api/share-event — the beacon behind Routine Share Link Opened and
+ * Routine Share Completed on the web. Link-preview bots fetch every shared
  * link, so letting them through would inflate opens. We validate:
  * - bot / missing user agents are ignored (no Mixpanel call)
  * - real browsers are tracked with the right payload and event
@@ -17,7 +17,7 @@ const CHROME_UA =
 const SENDER = '3f1c2b4a-1d2e-4f5a-8b9c-0d1e2f3a4b5c'
 
 const TAB_ID = '9b2e7c1a-4d3f-4a6b-9c8d-1e2f3a4b5c6d'
-const OPENED = 'routine_share_link_opened'
+const OPENED = 'Routine Share Link Opened'
 
 function makeRequest(body: unknown, userAgent: string | null = CHROME_UA) {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
@@ -80,7 +80,7 @@ describe('POST /api/share-event', () => {
     expect(String(url)).toMatch(/^https:\/\/api-eu\.mixpanel\.com\/track/)
     expect(init.method).toBe('POST')
     const [event] = JSON.parse(init.body)
-    expect(event.event).toBe('routine_share_link_opened')
+    expect(event.event).toBe('Routine Share Link Opened')
     expect(event.properties).toEqual({
       token: 'test-token',
       distinct_id: expect.stringMatching(/^[0-9a-f-]{36}$/),
@@ -130,12 +130,12 @@ describe('POST /api/share-event', () => {
   })
 
   it('passes on the move and store details', async () => {
-    expect(await sentProperties({ event: 'routine_share_stopped', move_number: 3, move_name: 'Bridge' })).toMatchObject({
+    expect(await sentProperties({ event: 'Web Routine Share Stopped', move_number: 3, move_name: 'Bridge' })).toMatchObject({
       move_number: 3,
       move_name: 'Bridge',
     })
     expect(
-      await sentProperties({ event: 'routine_share_store_clicked', store: 'app_store', placement: 'finish_screen' })
+      await sentProperties({ event: 'Web Routine Share Store Clicked', store: 'app_store', placement: 'finish_screen' })
     ).toMatchObject({ store: 'app_store', placement: 'finish_screen' })
   })
 
@@ -160,9 +160,9 @@ describe('POST /api/share-event', () => {
 
   it('passes the per-tab distinct_id through so open and completion join up', async () => {
     await POST(makeRequest({ event: OPENED, code: 'abc1234', distinct_id: TAB_ID }))
-    await POST(makeRequest({ event: 'routine_share_completed', code: 'abc1234', distinct_id: TAB_ID, sender_user_id: SENDER }))
+    await POST(makeRequest({ event: 'Routine Share Completed', code: 'abc1234', distinct_id: TAB_ID, sender_user_id: SENDER }))
     const sent = fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body)[0])
-    expect(sent.map((e) => e.event)).toEqual([OPENED, 'routine_share_completed'])
+    expect(sent.map((e) => e.event)).toEqual([OPENED, 'Routine Share Completed'])
     expect(sent.map((e) => e.properties.distinct_id)).toEqual([TAB_ID, TAB_ID])
     expect(sent[1].properties).toMatchObject({ code: 'abc1234', platform: 'web', sender_user_id: SENDER })
   })

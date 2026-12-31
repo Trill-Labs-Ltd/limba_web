@@ -2,7 +2,7 @@ import { isBotUserAgent } from '@/app/lib/botUserAgent'
 import { campaignFor, platformFor } from '@/app/lib/storeLinks'
 
 /**
- * Counts a tap on https://www.getlimba.com/go/<slug> as `bio_link_clicked` in
+ * Counts a tap on https://www.getlimba.com/go/<slug> as `Bio Link Clicked` in
  * Mixpanel (EU), so a bio link, a comment-to-message link or a per-video link
  * can be compared by taps and not only by installs. iPhone installs never
  * carry a per-link source, so the tap is the one number every link has.
@@ -18,7 +18,7 @@ import { campaignFor, platformFor } from '@/app/lib/storeLinks'
 
 const MIXPANEL_TRACK_URL = 'https://api-eu.mixpanel.com/track?ip=0'
 
-export const BIO_LINK_CLICKED = 'bio_link_clicked'
+export const BIO_LINK_CLICKED = 'Bio Link Clicked'
 
 /** Longest the redirect is held back while the tap is reported. */
 export const TIMEOUT_MS = 600

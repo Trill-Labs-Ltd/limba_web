@@ -7,7 +7,7 @@ import {
 } from '@/app/lib/goLinkEvents'
 
 /**
- * bio_link_clicked: one event per tap on /go/<slug> by a person.
+ * Bio Link Clicked: one event per tap on /go/<slug> by a person.
  * - bots and link previews are never counted
  * - the event names the link, its campaign and the device, and nothing personal
  * - an unset token, a Mixpanel error or a timeout never throws
@@ -72,7 +72,7 @@ describe('trackGoLinkClick', () => {
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe('https://api-eu.mixpanel.com/track?ip=0')
     const [event] = JSON.parse(init.body)
-    expect(event.event).toBe('bio_link_clicked')
+    expect(event.event).toBe('Bio Link Clicked')
     expect(event.properties).toMatchObject({
       token: 'test-token',
       slug: 'amanda-ig',

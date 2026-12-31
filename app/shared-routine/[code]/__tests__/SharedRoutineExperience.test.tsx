@@ -20,7 +20,7 @@ const STRETCHES = [move('Bridge'), move('Butterfly')]
 const ROUTINE = { code: 'JoX8jJ9', senderUserId: null, moves: 2, minutes: 1 }
 
 let sent: Record<string, unknown>[]
-const names = () => sent.map((e) => String(e.event).replace('routine_share_', ''))
+const names = () => sent.map((e) => String(e.event).replace(/^(Web )?Routine Share /, ''))
 const wait = (seconds: number) => {
   for (let i = 0; i < seconds; i++) act(() => void jest.advanceTimersByTime(1000))
 }
@@ -55,14 +55,14 @@ const start = () => fireEvent.click(screen.getByRole('button', { name: 'Start ro
 
 it('reports a full run once, and never the sender name', () => {
   show()
-  expect(names()).toEqual(['link_opened'])
+  expect(names()).toEqual(['Link Opened'])
   start()
-  expect(names()).toEqual(['link_opened', 'started'])
+  expect(names()).toEqual(['Link Opened', 'Started'])
   wait(20)
-  expect(names()).toEqual(['link_opened', 'started', 'move_reached', 'move_reached', 'completed'])
+  expect(names()).toEqual(['Link Opened', 'Started', 'Move Reached', 'Move Reached', 'Completed'])
   expect(sent[3]).toMatchObject({ move_number: 2, move_name: 'Butterfly', moves: 2, minutes: 1 })
   act(() => void window.dispatchEvent(new Event('pagehide')))
-  expect(names()).not.toContain('stopped')
+  expect(names()).not.toContain('Stopped')
   expect(JSON.stringify(sent)).not.toContain('Tracy')
 })
 
@@ -72,8 +72,8 @@ it('reports where they stopped, once', () => {
   wait(6)
   fireEvent.keyDown(window, { key: 'Escape' })
   act(() => void window.dispatchEvent(new Event('pagehide')))
-  expect(names().filter((n) => n === 'stopped')).toHaveLength(1)
-  expect(sent.at(-1)).toMatchObject({ event: 'routine_share_stopped', move_number: 1, move_name: 'Bridge' })
+  expect(names().filter((n) => n === 'Stopped')).toHaveLength(1)
+  expect(sent.at(-1)).toMatchObject({ event: 'Web Routine Share Stopped', move_number: 1, move_name: 'Bridge' })
 })
 
 it('counts leaving the page mid-routine as stopping', () => {
@@ -81,7 +81,7 @@ it('counts leaving the page mid-routine as stopping', () => {
   start()
   wait(6)
   act(() => void window.dispatchEvent(new Event('pagehide')))
-  expect(names().at(-1)).toBe('stopped')
+  expect(names().at(-1)).toBe('Stopped')
 })
 
 it('starts counting again on a second go', () => {
@@ -91,7 +91,7 @@ it('starts counting again on a second go', () => {
   fireEvent.keyDown(window, { key: 'Escape' })
   start()
   wait(6)
-  expect(names().slice(-2)).toEqual(['started', 'move_reached'])
+  expect(names().slice(-2)).toEqual(['Started', 'Move Reached'])
 })
 
 it('uses one id for the whole visit', () => {
@@ -104,7 +104,7 @@ it('uses one id for the whole visit', () => {
 it('reports store taps on the page and on the finish screen', () => {
   render(<RoutineDownloadButtons routine={ROUTINE} oneLink="https://x.test/get" />)
   fireEvent.click(screen.getByLabelText('Download Limba on Google Play'))
-  expect(sent.at(-1)).toMatchObject({ event: 'routine_share_store_clicked', store: 'google_play', placement: 'routine_page' })
+  expect(sent.at(-1)).toMatchObject({ event: 'Web Routine Share Store Clicked', store: 'google_play', placement: 'routine_page' })
   show()
   start()
   wait(20)

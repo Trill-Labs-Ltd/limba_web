@@ -11,7 +11,7 @@ export function RoutineDownloadButtons({ routine, oneLink }: { routine: RoutineI
       appStoreHref={oneLink ?? undefined}
       playStoreHref={oneLink ?? undefined}
       onStoreClick={(store) =>
-        sendShareEvent('routine_share_store_clicked', routine, { store, placement: 'routine_page' })
+        sendShareEvent('Web Routine Share Store Clicked', routine, { store, placement: 'routine_page' })
       }
     />
   )

@@ -6,12 +6,12 @@ import { cameFrom, countryFor, osFor } from '@/app/lib/visitorInfo'
 
 /**
  * Beacon from /shared-routine/<code>: tracks the web side of the share funnel in Mixpanel (EU):
- *   routine_share_link_opened   — a person opened the page
- *   routine_share_started       — they pressed Start routine
- *   routine_share_move_reached  — a move began playing (the highest one is where they got to)
- *   routine_share_stopped       — they closed the player or left before the end
- *   routine_share_completed     — they finished the routine in the browser player
- *   routine_share_store_clicked — they tapped through to an app store
+ *   Routine Share Link Opened       — a person opened the page
+ *   Web Routine Share Started       — they pressed Start routine
+ *   Web Routine Share Move Reached  — a move began playing (the highest one is where they got to)
+ *   Web Routine Share Stopped       — they closed the player or left before the end
+ *   Routine Share Completed         — they finished the routine in the browser player
+ *   Web Routine Share Store Clicked — they tapped through to an app store
  *
  * Each says which character shared it (`limba_user` for a real person), its length, the device, the
  * country and the app or kind of site they came from. No names, IP addresses
@@ -31,12 +31,12 @@ const MIXPANEL_TRACK_URL = 'https://api-eu.mixpanel.com/track?ip=0'
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const EVENTS = new Set([
-  'routine_share_link_opened',
-  'routine_share_started',
-  'routine_share_move_reached',
-  'routine_share_stopped',
-  'routine_share_completed',
-  'routine_share_store_clicked',
+  'Routine Share Link Opened',
+  'Web Routine Share Started',
+  'Web Routine Share Move Reached',
+  'Web Routine Share Stopped',
+  'Routine Share Completed',
+  'Web Routine Share Store Clicked',
 ])
 const STORES = new Set(['app_store', 'google_play', 'auto'])
 const PLACEMENTS = new Set(['routine_page', 'finish_screen', 'header', 'footer', 'top_banner'])

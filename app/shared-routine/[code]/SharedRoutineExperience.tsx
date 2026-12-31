@@ -30,7 +30,7 @@ export function SharedRoutineExperience({
   useEffect(() => {
     if (openSent.current) return
     openSent.current = true
-    sendShareEvent('routine_share_link_opened', routine)
+    sendShareEvent('Routine Share Link Opened', routine)
   }, [routine])
 
   // How far this run got. `ended` stops a second report for the same run.
@@ -41,7 +41,7 @@ export function SharedRoutineExperience({
       const link = e.target instanceof Element ? e.target.closest('a') : null
       const store = link && storeFor(link.href)
       const placement = link && siteAreaFor(link)
-      if (store && placement) sendShareEvent('routine_share_store_clicked', routine, { store, placement })
+      if (store && placement) sendShareEvent('Web Routine Share Store Clicked', routine, { store, placement })
     }
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
@@ -54,14 +54,14 @@ export function SharedRoutineExperience({
     unlockAudio() // must happen inside the click for browsers to allow sound
     setRun((n) => n + 1)
     progress.current = { move: 0, ended: false }
-    sendShareEvent('routine_share_started', routine)
+    sendShareEvent('Web Routine Share Started', routine)
   }
 
   const moveReached = useCallback(
     (index: number) => {
       if (index + 1 <= progress.current.move) return // went back a move
       progress.current.move = index + 1
-      sendShareEvent('routine_share_move_reached', routine, moveDetails(stretches, index + 1))
+      sendShareEvent('Web Routine Share Move Reached', routine, moveDetails(stretches, index + 1))
     },
     [routine, stretches]
   )
@@ -69,11 +69,11 @@ export function SharedRoutineExperience({
     const p = progress.current
     if (p.ended || p.move === 0) return
     p.ended = true
-    sendShareEvent('routine_share_stopped', routine, moveDetails(stretches, p.move))
+    sendShareEvent('Web Routine Share Stopped', routine, moveDetails(stretches, p.move))
   }, [routine, stretches])
   const completed = useCallback(() => {
     progress.current.ended = true
-    sendShareEvent('routine_share_completed', routine)
+    sendShareEvent('Routine Share Completed', routine)
   }, [routine])
   const close = useCallback(() => {
     stopped()
@@ -81,7 +81,7 @@ export function SharedRoutineExperience({
   }, [stopped])
   const storeClicked = useCallback(
     (store: Store) =>
-      sendShareEvent('routine_share_store_clicked', routine, { store, placement: 'finish_screen' }),
+      sendShareEvent('Web Routine Share Store Clicked', routine, { store, placement: 'finish_screen' }),
     [routine]
   )
 
