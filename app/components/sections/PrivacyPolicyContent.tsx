@@ -93,6 +93,9 @@ export function PrivacyPolicyContent() {
           <p className="text-gray-600 leading-relaxed">
             If you open a shared routine on our website, we record anonymous usage: the type of device, your country, the app or kind of site you came from, and how far you get. We do not use cookies for this, and these records do not include your name or IP address.
           </p>
+          <p className="text-gray-600 leading-relaxed">
+            If you tap one of our getlimba.com links, for example in a social media profile, we record the tap anonymously: which link it was, the type of device and operating system, your country and region, your language, the local hour, the app or kind of site you came from, and whether we sent you to an app store or our website. We do not use cookies for this, and these records do not include your name, city or IP address.
+          </p>
         </div>
 
         <div className="space-y-3">

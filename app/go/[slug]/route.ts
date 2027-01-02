@@ -15,7 +15,7 @@ export async function GET(
   { params }: { params: { slug: string } }
 ) {
   const userAgent = request.headers.get('user-agent')
-  await trackGoLinkClick(params.slug, userAgent)
+  await trackGoLinkClick(params.slug, request.headers)
   const target = storeRedirectFor(
     params.slug,
     userAgent,

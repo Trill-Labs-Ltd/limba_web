@@ -38,3 +38,52 @@ export function cameFrom(userAgent: string | null | undefined, referrerHost: unk
   if (on('getlimba.com')) return 'limba_website'
   return 'other_website'
 }
+
+/**
+ * Country and region as one code, e.g. `US-CA` or `GB-ENG`, from Vercel's edge.
+ * On its own a region code is ambiguous, so it needs a valid country.
+ */
+export function regionFor(
+  countryHeader: string | null | undefined,
+  regionHeader: string | null | undefined
+): string | null {
+  const country = countryFor(countryHeader)
+  return country && regionHeader && /^[A-Z0-9]{1,3}$/.test(regionHeader)
+    ? `${country}-${regionHeader}`
+    : null
+}
+
+/** The visitor's first-choice language, e.g. `en-GB` or `pt-BR`. */
+export function languageFor(acceptLanguage: string | null | undefined): string | null {
+  const first = (acceptLanguage ?? '').split(',')[0].split(';')[0].trim()
+  if (!/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(first) || first.length > 20) return null
+  try {
+    return Intl.getCanonicalLocales(first)[0] ?? null
+  } catch {
+    return null
+  }
+}
+
+/** Hour of the day (0-23) where the visitor is. The time zone itself is not kept. */
+export function localHourFor(
+  timeZone: string | null | undefined,
+  now: Date = new Date()
+): number | null {
+  if (!timeZone) return null
+  try {
+    const hour = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', hourCycle: 'h23' }).format(now)
+    return Number(hour)
+  } catch {
+    return null
+  }
+}
+
+/** Host of a Referer header, or null. The path and query are dropped. */
+export function referrerHostFor(referer: string | null | undefined): string | null {
+  if (!referer) return null
+  try {
+    return new URL(referer).hostname || null
+  } catch {
+    return null
+  }
+}

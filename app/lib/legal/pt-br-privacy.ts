@@ -5,7 +5,7 @@ export const privacyPtBr: LegalDoc = {
   description:
     'Política de Privacidade do Limba: como coletamos, usamos e protegemos seus dados pessoais. Informações relacionadas à saúde são tratadas somente com o seu consentimento explícito.',
   englishHref: '/privacy-policy',
-  updated: '26 de dezembro de 2026',
+  updated: '2 de janeiro de 2027',
   version: '1.4',
   body: `
 Esta Política de Privacidade explica como o LIMBA coleta e usa seus dados pessoais.
@@ -66,6 +66,8 @@ Não coletamos históricos médicos detalhados, diagnósticos, prontuários nem 
 - Identificadores básicos do dispositivo
 
 Se você abrir uma rotina compartilhada no nosso site, registramos o uso de forma anônima: o tipo de dispositivo, o seu país, o app ou tipo de site de onde você veio e até onde você chega na rotina. Não usamos cookies para isso, e esses registros não incluem seu nome nem seu endereço IP.
+
+Se você tocar em um dos nossos links getlimba.com, por exemplo em um perfil de rede social, registramos o toque de forma anônima: qual link foi, o tipo de dispositivo e o sistema operacional, o seu país e região, o seu idioma, a hora local, o app ou tipo de site de onde você veio e se enviamos você para uma loja de aplicativos ou para o nosso site. Não usamos cookies para isso, e esses registros não incluem seu nome, sua cidade nem seu endereço IP.
 
 ### Informações de assinatura e pagamento
 
